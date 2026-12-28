@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>澳門歷史城區 H-HCTM 智慧文保治水決策系統</title>
+<style>
+  :root {
+    --bg-stone: #F7F5F0;
+    --card-bg: #FFFFFF;
+    --macau-green: #00785A;
+    --macau-green-light: #E6F3EF;
+    --azulejo-blue: #1E4E79;
+    --azulejo-light: #EBF2F8;
+    --terracotta: #C55A11;
+    --text-dark: #1F2933;
+    --text-muted: #52606D;
+    --border-color: #D9E2EC;
+    --safe-bg: #E6F4EA;
+    --safe-text: #137333;
+    --warn-bg: #FEF7E0;
+    --warn-text: #B06000;
+    --danger-bg: #FCE8E6;
+    --danger-text: #C5221F;
+    --shadow-sm: 0 2px 8px rgba(30, 78, 121, 0.06);
+    --shadow-md: 0 8px 24px rgba(30, 78, 121, 0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background-color: var(--bg-stone);
+    background-image: radial-gradient(#D5CFC2 0.8px, transparent 0.8px);
+    background-size: 16px 16px;
+    color: var(--text-dark);
+    line-height: 1.55;
+    padding-bottom: env(safe-area-inset-bottom, 24px);
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--azulejo-blue) 0%, var(--macau-green) 100%);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.4px; }
+  .brand p { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
+
+  .nav-tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    min-height: 40px;
+  }
+
+  .nav-btn.active {
+    background: #fff;
+    color: var(--azulejo-blue);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .container { max-width: 1300px; margin: 22px auto; padding: 0 16px; }
+
+  .page-view { display: none; }
+  .page-view.active {
+    display: grid;
+    grid-template-columns: 385px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+  }
+
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--azulejo-blue);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--azulejo-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .preset-btn {
+    background: var(--azulejo-light);
+    border: 1px solid #C5D9EB;
+    color: var(--azulejo-blue);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    min-height: 44px;
+  }
+  .preset-btn:hover, .preset-btn.active-preset { background: var(--azulejo-blue); color: #fff; border-color: var(--azulejo-blue); }
+  .preset-btn span { display: block; font-size: 0.72rem; font-weight: 400; opacity: 0.85; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+  .val-badge {
+    background: var(--macau-green-light);
+    color: var(--macau-green);
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #BCCCDC;
+    background: #fff;
+    font-size: 0.88rem;
+    color: var(--text-dark);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: #D9E2EC;
+    outline: none;
+    -webkit-appearance: none;
+    margin: 8px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--macau-green);
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .slider-hint { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); }
+
+  .sync-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+    border: 1.5px dashed var(--macau-green);
+    background: var(--macau-green-light);
+    color: var(--macau-green);
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 44px;
+  }
+  .sync-btn:hover { background: var(--macau-green); color: #fff; }
+
+  .section-divider {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin: 14px 0 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+  }
+
+  .output-stack { display: flex; flex-direction: column; gap: 18px; }
+
+  .action-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #FFFFFF;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sim-toggle-btn {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-before { background: var(--azulejo-blue); color: #fff; }
+  .sim-after { background: var(--macau-green); color: #fff; box-shadow: 0 0 0 3px var(--macau-green-light); }
+
+  .print-btn {
+    border: 1px solid #BCCCDC;
+    background: #F8FAFC;
+    color: var(--text-dark);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .print-btn:hover { background: #E6ECF2; }
+
+  .status-banner {
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-left: 6px solid;
+  }
+  .status-safe { background: var(--safe-bg); color: var(--safe-text); border-color: #137333; }
+  .status-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #B06000; }
+  .status-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #C5221F; }
+
+  .status-main h2 { font-size: 1.15rem; font-weight: 800; }
+  .status-main p { font-size: 0.85rem; margin-top: 3px; opacity: 0.92; }
+
+  .risk-score-box { text-align: right; background: rgba(255,255,255,0.8); padding: 8px 14px; border-radius: 10px; }
+  .risk-score-box .label { font-size: 0.72rem; font-weight: 700; display: block; }
+  .risk-score-box .value { font-size: 1.65rem; font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .metric-box { background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; }
+  .metric-box .m-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+  .metric-box .m-val { font-size: 1.18rem; font-weight: 800; color: var(--azulejo-blue); margin: 4px 0 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .metric-box .m-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+  .blindspot-alert { margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 0.83rem; font-weight: 600; }
+  .blindspot-hit { background: #FFF0F0; border: 1px solid #F5C2C7; color: #B02A37; }
+  .blindspot-normal { background: #F0F4F8; border: 1px solid #D9E2EC; color: #334E68; }
+
+  .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.76rem; color: var(--text-muted); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .svg-container { width: 100%; overflow: hidden; background: #FCFDFE; border: 1px solid #E6ECF2; border-radius: 12px; padding: 8px; }
+  svg { width: 100%; height: auto; display: block; }
+
+  .integral-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .istat { background: #F8FAFC; padding: 9px 12px; border-radius: 8px; border-left: 3px solid var(--azulejo-blue); font-size: 0.78rem; }
+  .istat strong { display: block; font-size: 0.95rem; color: var(--text-dark); margin-top: 2px; }
+
+  .comp-row { margin-bottom: 12px; }
+  .comp-row:last-child { margin-bottom: 0; }
+  .comp-label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 600; margin-bottom: 5px; }
+  .bar-track { width: 100%; height: 10px; background: #E6ECF2; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  .measures-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .measure-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #F8FAFC; border: 1px solid var(--border-color); }
+  .m-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--macau-green-light); color: var(--macau-green); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .m-body { flex: 1; }
+  .m-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .m-title { font-weight: 700; font-size: 0.9rem; color: var(--azulejo-blue); }
+  .m-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--azulejo-light); color: var(--azulejo-blue); }
+  .m-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+  @media (max-width: 960px) {
+    .page-view.active { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .header { padding: 14px 16px; }
+    .brand h1 { font-size: 1.05rem; }
+    .nav-tabs { width: 100%; }
+    .nav-btn { flex: 1; padding: 8px 10px; font-size: 0.84rem; text-align: center; }
+    .integral-stats { grid-template-columns: 1fr; }
+    .risk-score-box { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .header, .card:first-child, .action-toolbar { display: none !important; }
+    .page-view.active { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🏛️ 澳門歷史城區 H-HCTM 智慧文保治水決策系統</h1>
+      <p>文物—水文耦合風險閾值模型（H-HCTM）實務診斷與參數仿真平台</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="tab-diag" onclick="switchTab('diag')">📋 建築水害智能診斷</button>
+      <button class="nav-btn" id="tab-lab" onclick="switchTab('lab')">🎛️ H-HCTM 參數實驗室</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 第一頁：建築水害智能診斷 -->
+  <section id="page-diag" class="page-view active">
+    <div class="card">
+      <div class="card-title"><span>📍 現場物理特徵與工況錄入</span></div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px; font-weight:600;">一鍵載入澳門典型世遺試驗單元：</div>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="applyPreset('ruins', this)">大三巴牌坊 (Unit-1)<span>高地丘陵 · 全花崗岩</span></button>
+        <button class="preset-btn" onclick="applyPreset('loukau', this)">盧家大屋 (Unit-2)<span>坡腳過渡 · 青磚勒腳</span></button>
+        <button class="preset-btn active-preset" onclick="applyPreset('hongkung', this)">康公廟前地 (Unit-3)<span>低窪碗底 · 青磚蠔殼灰</span></button>
+        <button class="preset-btn" onclick="applyPreset('wall', this)">舊城牆遺址 (Unit-4)<span>低窪特殊 · 生土夯土</span></button>
+      </div>
+
+      <div class="form-group">
+        <label>1. 建築所處微地形區位</label>
+        <select id="d-zone" onchange="resetMitigationAndRun('diag')">
+          <option value="zone1">分區 I：高地坡腳過渡帶（坡度 6%–12%）</option>
+          <option value="zone2" selected>分區 II：低窪近海核心區（填海碗底低地）</option>
+          <option value="zone3">分區 III：中段歷史廣場步行街（碎石硬面）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>2. 建築牆基構造材質</label>
+        <select id="d-mat" onchange="resetMitigationAndRun('diag')">
+          <option value="granite">全花崗岩基座結構（Mi = 1.5，低孔隙）</option>
+          <option value="brick_granite">花崗岩勒腳 + 青磚承重牆（Mi = 2.5，中低孔隙）</option>
+          <option value="brick_oyster" selected>青磚 + 蠔殼灰批盪 / 低矮木構（Mi = 4.0，高水敏）</option>
+          <option value="rammed_earth">生土夯土 / 混合舊牆體（Mi = 5.0，極高水敏）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>3. 建築入口門檻與街面高差</label>
+        <select id="d-thresh" onchange="resetMitigationAndRun('diag')">
+          <option value="low" selected>低矮門檻 / 室內外近乎齊平（≤ 5 cm，高倒灌風險）</option>
+          <option value="mid">中等台階門檻（5 – 15 cm，中度倒灌風險）</option>
+          <option value="high">高大石砌台階（> 15 cm，低倒灌風險）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>4. 《文化遺產保護法》保護等級</label>
+        <select id="d-grade" onchange="resetMitigationAndRun('diag')">
+          <option value="monument" selected>被評定之紀念物 / 世遺核心建築（Ci = 3.0）</option>
+          <option value="ensemble">具建築藝術價值之樓宇 / 建築群（Ci = 2.2）</option>
+          <option value="buffer">緩衝區內一般歷史街巷立面（Ci = 1.5）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>5. 評估暴雨與內港潮汐工況</label>
+        <select id="d-weather" onchange="resetMitigationAndRun('diag')">
+          <option value="normal">常規強降雨（重力自流暢通，H=0.10m, T=1.0h）</option>
+          <option value="shallow_tide">中小暴雨疊加天文高潮頂托（淺水長浸，H=0.14m, T=3.15h）</option>
+          <option value="extreme20" selected>20年一遇設計暴雨 + 內港天文大潮頂托（Hmax=0.42m, T=3.60h）</option>
+        </select>
+      </div>
+
+      <button class="sync-btn" onclick="syncDiagToLab()">🔬 將當前條件導入「參數實驗室」自由微調 →</button>
+    </div>
+
+    <div id="output-diag" class="output-stack"></div>
+  </section>
+
+  <!-- 第二頁：H-HCTM 動態參數實驗室 -->
+  <section id="page-lab" class="page-view">
+    <div class="card">
+      <div class="card-title"><span>🎛️ 底層獨立物理參數調節器</span></div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+        直接調節公式最原始的 8 個獨立水文與建材變數，系統即時演繹積分溢水面積與風險躍遷。
+      </p>
+
+      <div class="section-divider">一、水文與河口潮汐邊界參數</div>
+
+      <div class="form-group">
+        <label>地表積水深度 H (m) <span class="val-badge" id="lbl-H">0.14 m</span></label>
+        <input type="range" id="sl-H" min="0.02" max="0.60" step="0.01" value="0.14" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>0.02 m</span><span>0.15 m (市政線)</span><span>0.60 m</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>積水浸泡持續歷時 T (h) <span class="val-badge" id="lbl-T">3.15 h</span></label>
+        <input type="range" id="sl-T" min="0.25" max="5.00" step="0.05" value="3.15" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>0.25 h</span><span>2.50 h</span><span>5.00 h</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>內港外海潮位 Z_tide (m) <span class="val-badge" id="lbl-Ztide">2.85 m</span></label>
+        <input type="range" id="sl-Ztide" min="1.60" max="3.60" step="0.05" value="2.85" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>1.60 m</span><span>2.10 m (排水口)</span><span>3.60 m</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>片區排水口高程 Z_out (m) <span class="val-badge" id="lbl-Zout">2.10 m</span></label>
+        <input type="range" id="sl-Zout" min="1.80" max="2.60" step="0.05" value="2.10" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>1.80 m</span><span>2.10 m</span><span>2.60 m</span></div>
+      </div>
+
+      <div class="section-divider">二、建築材質與微環境原始參數</div>
+
+      <div class="form-group">
+        <label>材質孔隙傳輸敏感度 M_i <span class="val-badge" id="lbl-Mi">2.5</span></label>
+        <input type="range" id="sl-Mi" min="1.0" max="5.0" step="0.1" value="2.5" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>1.5 花崗岩</span><span>2.5 青磚勒腳</span><span>5.0 生土夯土</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>高程防倒灌係數 S_i <span class="val-badge" id="lbl-Si">2.0</span></label>
+        <input type="range" id="sl-Si" min="1.0" max="3.0" step="0.1" value="2.0" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>1.0 高台階</span><span>2.0 中門檻</span><span>3.0 平地無門檻</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>遺產文化等級係數 C_i <span class="val-badge" id="lbl-Ci">2.5</span></label>
+        <input type="range" id="sl-Ci" min="1.0" max="3.0" step="0.1" value="2.5" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>1.0 緩衝區</span><span>2.0 建築群</span><span>3.0 世遺紀念物</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>鹽結晶二次損傷加速係數 β <span class="val-badge" id="lbl-beta">0.45</span></label>
+        <input type="range" id="sl-beta" min="0.10" max="0.60" step="0.05" value="0.45" oninput="resetMitigationAndRun('lab')">
+        <div class="slider-hint"><span>0.25 淡水徑流</span><span>0.45 內港鹹潮/酸雨</span><span>0.60</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>微地形空間類型（用於工程反演參考）</label>
+        <select id="sl-zone" onchange="resetMitigationAndRun('lab')">
+          <option value="zone1">分區 I：高地坡腳過渡帶</option>
+          <option value="zone2" selected>分區 II：低窪近海核心區</option>
+          <option value="zone3">分區 III：中段歷史廣場步行街</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="output-lab" class="output-stack"></div>
+  </section>
+</main>
+
+<script>
+  const H_DESIGN = 1.50;
+  let mitigatedState = { diag: false, lab: false };
+
+  function switchTab(tab) {
+    document.getElementById('tab-diag').classList.toggle('active', tab === 'diag');
+    document.getElementById('tab-lab').classList.toggle('active', tab === 'lab');
+    document.getElementById('page-diag').classList.toggle('active', tab === 'diag');
+    document.getElementById('page-lab').classList.toggle('active', tab === 'lab');
+    if (tab === 'diag') updateDiag();
+    if (tab === 'lab') updateLab();
+  }
+
+  function resetMitigationAndRun(mode) {
+    mitigatedState[mode] = false;
+    if (mode === 'diag') updateDiag();
+    else updateLab();
+  }
+
+  function toggleMitigation(mode) {
+    mitigatedState[mode] = !mitigatedState[mode];
+    if (mode === 'diag') updateDiag();
+    else updateLab();
+  }
+
+  function applyPreset(name, btn) {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+    if (btn) btn.classList.add('active-preset');
+
+    const z = document.getElementById('d-zone');
+    const m = document.getElementById('d-mat');
+    const s = document.getElementById('d-thresh');
+    const g = document.getElementById('d-grade');
+    const w = document.getElementById('d-weather');
+
+    if (name === 'ruins') { z.value = 'zone1'; m.value = 'granite'; s.value = 'high'; g.value = 'monument'; w.value = 'extreme20'; }
+    else if (name === 'loukau') { z.value = 'zone1'; m.value = 'brick_granite'; s.value = 'mid'; g.value = 'monument'; w.value = 'shallow_tide'; }
+    else if (name === 'hongkung') { z.value = 'zone2'; m.value = 'brick_oyster'; s.value = 'low'; g.value = 'monument'; w.value = 'extreme20'; }
+    else if (name === 'wall') { z.value = 'zone2'; m.value = 'rammed_earth'; s.value = 'low'; g.value = 'monument'; w.value = 'extreme20'; }
+
+    mitigatedState.diag = false;
+    updateDiag();
+  }
+
+  function getDiagRawParams() {
+    const zone = document.getElementById('d-zone').value;
+    const mat = document.getElementById('d-mat').value;
+    const step = document.getElementById('d-thresh').value;
+    const grade = document.getElementById('d-grade').value;
+    const weather = document.getElementById('d-weather').value;
+
+    const MiMap = { granite: 1.5, brick_granite: 2.5, brick_oyster: 4.0, rammed_earth: 5.0 };
+    const SiMap = { high: 1.2, mid: 2.0, low: 2.8 };
+    const CiMap = { monument: 3.0, ensemble: 2.2, buffer: 1.5 };
+
+    let H = 0.14, T = 3.15, Ztide = 2.85, Zout = 2.10;
+    if (weather === 'normal') { H = 0.10; T = 1.00; Ztide = 1.95; }
+    else if (weather === 'shallow_tide') { H = 0.14; T = 3.15; Ztide = 2.85; }
+    else if (weather === 'extreme20') {
+      if (zone === 'zone1') { H = 0.19; T = 1.60; Ztide = 2.85; }
+      else if (zone === 'zone3') { H = 0.26; T = 2.40; Ztide = 2.85; }
+      else { H = 0.42; T = 3.60; Ztide = 2.85; }
+    }
+
+    const beta = (zone === 'zone2' || zone === 'zone3') ? 0.45 : 0.25;
+    return { H, T, Ztide, Zout, Mi: MiMap[mat], Si: SiMap[step], Ci: CiMap[grade], beta, zone };
+  }
+
+  function syncDiagToLab() {
+    const p = getDiagRawParams();
+    document.getElementById('sl-H').value = p.H;
+    document.getElementById('sl-T').value = p.T;
+    document.getElementById('sl-Ztide').value = p.Ztide;
+    document.getElementById('sl-Zout').value = p.Zout;
+    document.getElementById('sl-Mi').value = p.Mi;
+    document.getElementById('sl-Si').value = p.Si;
+    document.getElementById('sl-Ci').value = p.Ci;
+    document.getElementById('sl-beta').value = p.beta;
+    document.getElementById('sl-zone').value = p.zone;
+    mitigatedState.lab = false;
+    switchTab('lab');
+  }
+
+  function computeHHCTM(rawParams, isMitigated) {
+    let p = { ...rawParams };
+
+    if (isMitigated) {
+      p.H = Number((p.H * 0.31).toFixed(2));
+      p.T = Number((p.T * 0.236).toFixed(2));
+      p.Ztide = Math.min(p.Ztide, p.Zout + 0.05);
+      p.Mi = Math.max(1.5, Number((p.Mi * 0.65).toFixed(1)));
+      p.Si = Math.max(1.0, Number((p.Si * 0.60).toFixed(1)));
+    }
+
+    const Vi = 0.50 * p.Mi + 0.30 * p.Si + 0.20 * p.Ci;
+    const excessTide = Math.max(0, p.Ztide - p.Zout);
+    const gammaTide = 1 + (excessTide / H_DESIGN) * 0.76;
+
+    const alpha0 = 0.145;
+    const Lw = p.H * (p.T + (2 / 3) * p.beta * Math.pow(p.T, 1.5));
+    const I_total = Vi * gammaTide * Lw * alpha0;
+
+    const porosity = Math.min(38, Math.max(1.5, (p.Mi - 1.0) * 8.2 + 1.8));
+    const sorptivityCm = (p.Mi - 1.0) * 7.8 + 2.5;
+    const capillaryRiseCm = sorptivityCm * Math.sqrt(p.T) * (1 + 0.35 * p.H);
+
+    const rawTide = Math.max(0.01, (gammaTide - 1) * p.T * 0.85);
+    const rawPond = Math.max(0.05, p.H * p.T * 1.4);
+    const rawSalt = Math.max(0.03, p.H * p.beta * Math.pow(p.T, 1.5) * (p.Mi / 2.5) * 1.3);
+    const sumRaw = rawTide + rawPond + rawSalt;
+    const pctTide = Math.round((rawTide / sumRaw) * 100);
+    const pctPond = Math.round((rawPond / sumRaw) * 100);
+    const pctSalt = Math.max(0, 100 - pctTide - pctPond);
+
+    const maxChartT = Math.max(4.0, Math.ceil(rawParams.T * 1.15 * 2) / 2);
+    const steps = 60;
+    const curve = [];
+    let tCrit = null;
+    for (let k = 0; k <= steps; k++) {
+      const t = (maxChartT * k) / steps;
+      const val = Vi * gammaTide * p.H * (t + (2 / 3) * p.beta * Math.pow(t, 1.5)) * alpha0;
+      curve.push({ t, val });
+      if (tCrit === null && val >= 0.65) tCrit = t;
+    }
+
+    let overflowArea = 0;
+    const dt = p.T / 100;
+    for (let k = 1; k <= 100; k++) {
+      const t = k * dt;
+      const val = Vi * gammaTide * p.H * (t + (2 / 3) * p.beta * Math.pow(t, 1.5)) * alpha0;
+      if (val > 0.65) overflowArea += (val - 0.65) * dt;
+    }
+
+    return {
+      Vi, gammaTide, Lw, I_total, porosity, capillaryRiseCm,
+      pctTide, pctPond, pctSalt, maxChartT, curve, tCrit, overflowArea,
+      params: p, isMitigated
+    };
+  }
+
+  function getRecommendedMeasures(res) {
+    const p = res.params;
+    const list = [];
+    if (res.I_total < 0.25 && !res.isMitigated) {
+      list.push({ icon: '🛡️', code: '常規巡檢維護', priority: '安全達標 (Rm < 0.14)', desc: '當前風險處於綠色安全區間，維持現有排水溝渠清淤與定期文保巡查即可。' });
+      return list;
+    }
+    if (p.zone === 'zone1') {
+      list.push({ icon: '📐', code: 'M1 坡腳隱形微槽截流', priority: '核心主導 Rm = 0.46', desc: '沿坡度突變帶植入窄縫隱形排水槽，源頭攔截 40% 以上高速坡面客水，實現高水高排。' });
+    }
+    if (p.zone === 'zone3' || p.zone === 'zone1') {
+      list.push({ icon: '🧱', code: 'M2 原貌保真縫隙透水鋪裝', priority: p.zone === 'zone3' ? '核心主導 Rm = 0.39' : '輔助配套 Rm = 0.28', desc: '100% 保留原有葡式碎石波浪拼花石材，置換透水基層與透水填縫，消除「偽透水」快產流。' });
+    }
+    if (res.gammaTide > 1.05 || p.zone === 'zone2') {
+      list.push({ icon: '⚙️', code: 'M3 潮汐自適應止回閥與低噪聲微泵聯動', priority: '核心主導 Rm = 0.34', desc: '高潮頂托閉鎖時自動啟動微泵強排，徹底消除雨停後數小時靜水浸泡長尾。' });
+    }
+    if (p.zone === 'zone2' || p.zone === 'zone3') {
+      list.push({ icon: '📦', code: 'M4 節點地下模組化微蓄池（PP蜂巢）', priority: '重點調蓄 Rm = 0.25', desc: '利用街角非核心微空間淺層埋設可逆式 PP 調蓄模組，避開深層考古文化層，錯峰吸納滯水。' });
+    }
+    if (p.Mi >= 2.6 || res.pctSalt >= 25) {
+      list.push({ icon: '🧪', code: 'M5 牆基毛細阻斷與透氣排濕微構造', priority: '建材靶向 Rm = 0.16', desc: '針對高孔隙水敏牆體，在基部設置低擾動疏水微屏障，阻斷鹽分隨毛細水垂直爬升結晶。' });
+    }
+    if (p.Si >= 2.0) {
+      list.push({ icon: '🚪', code: 'M7 可逆式隱形擋水微門檻', priority: '入口防倒灌專項', desc: '針對室內外高差不足的傳統商舖與廟宇入口，配置契合歷史風貌的可拆卸矮微擋水構造。' });
+    }
+    return list;
+  }
+
+  function buildIntegralSVG(res, uid) {
+    const W = 640, H = 240;
+    const padL = 50, padR = 24, padT = 22, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const peakVal = res.curve[res.curve.length - 1].val;
+    const maxY = Math.max(1.0, Math.ceil(Math.max(peakVal, 0.85) * 1.22 * 10) / 10);
+    const maxX = res.maxChartT;
+
+    const toX = t => padL + (t / maxX) * plotW;
+    const toY = v => padT + plotH - (v / maxY) * plotH;
+
+    let pathD = '';
+    let areaUnderCurve = `M ${toX(0)} ${toY(0)} `;
+    res.curve.forEach((pt, idx) => {
+      const x = toX(pt.t).toFixed(1);
+      const y = toY(pt.val).toFixed(1);
+      pathD += (idx === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+      if (pt.t <= res.params.T + 0.001) areaUnderCurve += `L ${x} ${y} `;
+    });
+    areaUnderCurve += `L ${toX(res.params.T).toFixed(1)} ${toY(0).toFixed(1)} Z`;
+
+    const threshY = toY(0.65);
+    let overflowPath = '';
+    if (res.tCrit !== null && res.tCrit <= res.params.T) {
+      const overPts = res.curve.filter(p => p.t >= res.tCrit && p.t <= res.params.T + 0.001);
+      if (overPts.length > 0) {
+        overflowPath = `M ${toX(res.tCrit).toFixed(1)} ${threshY.toFixed(1)} `;
+        overPts.forEach(pt => { overflowPath += `L ${toX(pt.t).toFixed(1)} ${toY(pt.val).toFixed(1)} `; });
+        overflowPath += `L ${toX(res.params.T).toFixed(1)} ${threshY.toFixed(1)} Z`;
+      }
+    }
+
+    const yTicks = [0, 0.25, 0.65, maxY].filter((v, i, arr) => v <= maxY && arr.indexOf(v) === i);
+    let gridHtml = '';
+    yTicks.forEach(yv => {
+      const yy = toY(yv).toFixed(1);
+      let strokeCol = '#E5E7EB', dash = '3,3', lblCol = '#6B7280', tag = '';
+      if (yv === 0.25) { strokeCol = '#F59E0B'; dash = '5,4'; lblCol = '#B45309'; tag = ' 警戒線'; }
+      if (yv === 0.65) { strokeCol = '#EF4444'; dash = '5,4'; lblCol = '#B91C1C'; tag = ' 高危線'; }
+      gridHtml += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${strokeCol}" stroke-width="${tag ? 1.5 : 1}" stroke-dasharray="${dash}"/><text x="${padL - 6}" y="${parseFloat(yy) + 4}" text-anchor="end" font-size="10" fill="${lblCol}" font-weight="${tag ? 'bold' : 'normal'}">${yv.toFixed(2)}</text>`;
+    });
+
+    for (let i = 0; i <= 4; i++) {
+      const xv = (maxX * i) / 4;
+      const xx = toX(xv).toFixed(1);
+      gridHtml += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="#F3F4F6" stroke-width="1"/><text x="${xx}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#6B7280">${xv.toFixed(1)}h</text>`;
+    }
+
+    const endX = toX(res.params.T).toFixed(1);
+    const endY = toY(res.I_total).toFixed(1);
+
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="baseGrad-${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E4E79" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#1E4E79" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="overGrad-${uid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EF4444" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#EF4444" stop-opacity="0.15"/>
+        </linearGradient>
+      </defs>
+      ${gridHtml}
+      <path d="${areaUnderCurve}" fill="url(#baseGrad-${uid})"/>
+      ${overflowPath ? `<path d="${overflowPath}" fill="url(#overGrad-${uid})"/>` : ''}
+      <path d="${pathD}" fill="none" stroke="#1E4E79" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="${endX}" y1="${padT}" x2="${endX}" y2="${padT + plotH}" stroke="#00785A" stroke-width="1.2" stroke-dasharray="3,3"/>
+      <circle cx="${endX}" cy="${endY}" r="5" fill="#C55A11" stroke="#FFFFFF" stroke-width="2"/>
+      <text x="${Math.min(W - 95, parseFloat(endX) + 8)}" y="${Math.max(padT + 14, parseFloat(endY) - 8)}" font-size="10.5" font-weight="bold" fill="#C55A11">T=${res.params.T.toFixed(2)}h (I=${res.I_total.toFixed(2)})</text>
+      <text x="${W / 2}" y="${H - 1}" text-anchor="middle" font-size="10" fill="#4B5563" font-weight="bold">積水浸泡持續時間 T (小時)</text>
+      <text x="14" y="${H / 2}" text-anchor="middle" font-size="10" fill="#4B5563" font-weight="bold" transform="rotate(-90, 14, ${H / 2})">累積風險指數 I</text>
+    </svg>`;
+  }
+
+  function renderUnifiedDashboard(containerId, res, mode) {
+    const container = document.getElementById(containerId);
+    const statusClass = res.I_total >= 0.65 ? 'status-danger' : (res.I_total >= 0.25 ? 'status-warn' : 'status-safe');
+    const statusTitle = res.I_total >= 0.65 ? '🔴 紅色高危區（High Risk · 突破高危溢水線）' : (res.I_total >= 0.25 ? '🟡 黃色警戒區（Moderate Warning · 建議靶向防護）' : '🟢 綠色安全區（Safe Zone · 符合文保安全閾值）');
+    const statusDesc = res.isMitigated
+      ? '✨ 已模擬部署推薦的三級微創治水方案（場景 C）：積水深度削減 69.0%、歷時壓縮 76.4%，潮汐頂托閉鎖已解除！'
+      : (res.I_total >= 0.65 ? '積水與潮汐頂托疊加高脆弱材質，面臨強烈毛細鹽結晶風化、牆基底切或室內倒灌風險！' : (res.I_total >= 0.25 ? '局部滯水與毛細吸濕開始累積，建議按主導損傷分量配置針對性微創措施。' : '累積擴散荷載處於文物材質安全耐受範圍內，維持常規巡檢即可。'));
+
+    const isBlindspot = (!res.isMitigated && res.params.H < 0.15 && res.I_total >= 0.65);
+    const blindspotHTML = isBlindspot
+      ? `<div class="blindspot-alert blindspot-hit">⚠️ <strong>傳統模型誤判盲區預警：</strong>當前積水深度僅 ${res.params.H.toFixed(2)} m（低於市政 0.15 m 警戒線，傳統模型誤判為安全），但因浸泡達 ${res.params.T.toFixed(2)} h 且受潮汐頂托，實際已突破紅色高危線！</div>`
+      : `<div class="blindspot-alert blindspot-normal">ℹ️ <strong>水文邊界說明：</strong>積分計算採用全過程時變水深核（當前等效水深 ${res.params.H.toFixed(2)} m，浸泡歷時 ${res.params.T.toFixed(2)} h，歸一化標定係數 α₀=0.145）。</div>`;
+
+    const exceedDuration = (res.tCrit !== null && res.params.T > res.tCrit) ? (res.params.T - res.tCrit).toFixed(2) + ' h' : '0.00 h（未超限）';
+    const measures = getRecommendedMeasures(res);
+    const measuresHTML = measures.map(m => `<div class="measure-item">
+      <div class="m-icon">${m.icon}</div>
+      <div class="m-body">
+        <div class="m-top">
+          <span class="m-title">${m.code}</span>
+          <span class="m-badge">${m.priority}</span>
+        </div>
+        <div class="m-desc">${m.desc}</div>
+      </div>
+    </div>`).join('');
+
+    const toggleBtnClass = res.isMitigated ? 'sim-toggle-btn sim-after' : 'sim-toggle-btn sim-before';
+    const toggleBtnText = res.isMitigated ? '↩️ 恢復治理前原始工況（Before）' : '✨ 一鍵模擬實施推薦微創方案後效果（After）';
+
+    container.innerHTML = `
+      <div class="action-toolbar">
+        <button class="${toggleBtnClass}" onclick="toggleMitigation('${mode}')">${toggleBtnText}</button>
+        <button class="print-btn" onclick="window.print()">🖨️ 導出單體建築診斷報告單</button>
+      </div>
+
+      <div class="status-banner ${statusClass}">
+        <div class="status-main">
+          <h2>${statusTitle}</h2>
+          <p>${statusDesc}</p>
+        </div>
+        <div class="risk-score-box">
+          <span class="label">H-HCTM 綜合風險指數</span>
+          <span class="value">${res.I_total.toFixed(2)}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📊 真實物理尺度與耦合指標核算</span></div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="m-label">毛細水垂直爬升高度</div>
+            <div class="m-val" style="color:var(--terracotta);">${res.capillaryRiseCm.toFixed(1)} cm</div>
+            <div class="m-sub">開孔隙率約 ${res.porosity.toFixed(1)}%</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">綜合脆弱性權重 V_i</div>
+            <div class="m-val">${res.Vi.toFixed(2)}</div>
+            <div class="m-sub">M=${res.params.Mi.toFixed(1)}, S=${res.params.Si.toFixed(1)}, C=${res.params.Ci.toFixed(1)}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">潮汐頂托修正因子 γ_tide</div>
+            <div class="m-val">${res.gammaTide.toFixed(2)}</div>
+            <div class="m-sub">${res.params.Ztide > res.params.Zout ? '排水口頂托閉鎖' : '重力自流暢通'}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">菲克擴散累積荷載 L_w</div>
+            <div class="m-val">${res.Lw.toFixed(2)}</div>
+            <div class="m-sub">鹽結晶係數 β = ${res.params.beta.toFixed(2)}</div>
+          </div>
+        </div>
+        ${blindspotHTML}
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <span style="font-weight:700; font-size:1rem; color:var(--azulejo-blue);">📈 H-HCTM 積分累積演化與高危閾值溢出過程圖</span>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="dot" style="background:#1E4E79;"></i>累積風險積分曲線</span>
+            <span class="legend-item"><i class="dot" style="background:rgba(239,68,68,0.48);"></i>高危超限溢出面積</span>
+          </div>
+        </div>
+        <div class="svg-container">${buildIntegralSVG(res, mode)}</div>
+        <div class="integral-stats">
+          <div class="istat">高危閾值突破時刻 (t_crit)<strong>${res.tCrit !== null && res.tCrit <= res.params.T ? res.tCrit.toFixed(2) + ' h' : '全過程未突破'}</strong></div>
+          <div class="istat">高危超限持續時長 (ΔT_over)<strong style="color:${res.I_total >= 0.65 ? '#C5221F' : '#137333'};">${exceedDuration}</strong></div>
+          <div class="istat">超限積分溢出總量 (∫ΔI dt)<strong style="color:${res.overflowArea > 0 ? '#C5221F' : '#137333'};">${res.overflowArea.toFixed(3)} I·h</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🧩 三類主導損傷分量權重拆解</span></div>
+        <div class="comp-row">
+          <div class="comp-label"><span>🌊 潮汐延時損傷分量 (D_tide · 河口頂托閉鎖效應)</span><span>${res.pctTide}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${res.pctTide}%; background:#1E4E79;"></div></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-label"><span>💧 地表滯水損傷分量 (D_pond · 坡面客水匯聚與微窪浸泡)</span><span>${res.pctPond}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${res.pctPond}%; background:#00785A;"></div></div>
+        </div>
+        <div class="comp-row">
+          <div class="comp-label"><span>🧂 鹽分毛細擴散分量 (D_salt · 孔隙吸濕與乾濕結晶)</span><span>${res.pctSalt}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${res.pctSalt}%; background:#C55A11;"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🛠️ 基於邊際收益權重 (Rm) 的最優微創方案反演</span></div>
+        <div class="measures-list">${measuresHTML}</div>
+      </div>
+    `;
+  }
+
+  function updateDiag() {
+    const rawParams = getDiagRawParams();
+    const res = computeHHCTM(rawParams, mitigatedState.diag);
+    renderUnifiedDashboard('output-diag', res, 'diag');
+  }
+
+  function updateLab() {
+    const H = parseFloat(document.getElementById('sl-H').value);
+    const T = parseFloat(document.getElementById('sl-T').value);
+    const Ztide = parseFloat(document.getElementById('sl-Ztide').value);
+    const Zout = parseFloat(document.getElementById('sl-Zout').value);
+    const Mi = parseFloat(document.getElementById('sl-Mi').value);
+    const Si = parseFloat(document.getElementById('sl-Si').value);
+    const Ci = parseFloat(document.getElementById('sl-Ci').value);
+    const beta = parseFloat(document.getElementById('sl-beta').value);
+    const zone = document.getElementById('sl-zone').value;
+
+    document.getElementById('lbl-H').textContent = H.toFixed(2) + ' m';
+    document.getElementById('lbl-T').textContent = T.toFixed(2) + ' h';
+    document.getElementById('lbl-Ztide').textContent = Ztide.toFixed(2) + ' m';
+    document.getElementById('lbl-Zout').textContent = Zout.toFixed(2) + ' m';
+    document.getElementById('lbl-Mi').textContent = Mi.toFixed(1);
+    document.getElementById('lbl-Si').textContent = Si.toFixed(1);
+    document.getElementById('lbl-Ci').textContent = Ci.toFixed(1);
+    document.getElementById('lbl-beta').textContent = beta.toFixed(2);
+
+    const res = computeHHCTM({ H, T, Ztide, Zout, Mi, Si, Ci, beta, zone }, mitigatedState.lab);
+    renderUnifiedDashboard('output-lab', res, 'lab');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateDiag();
+    updateLab();
+  });
+</script>
+</body>
+</html>
